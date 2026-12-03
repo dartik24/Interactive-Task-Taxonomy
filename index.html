@@ -35,26 +35,37 @@ small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}footer{pad
 </section>
 <section class="panel"><h2>Z layers and filters</h2><p>Toggle layers or set minimum scores to filter the displayed tasks.</p><div id="layers"></div><button id="clear" style="width:100%;margin-top:12px">Clear all filters</button><div id="status" class="status"></div></section>
 </aside></main>
-<footer>Conceptual taxonomy. Scores are illustrative (0–100), not empirically validated. Each Z layer has its own vertical scale.</footer>
+<footer>Conceptual taxonomy. Scores are illustrative (0–10), not empirically validated. Each Z layer has its own vertical scale.</footer>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
 const defs=[{key:'crit',name:'Criticality',color:'#e6b14d',bottom:.35},{key:'urg',name:'Urgency',color:'#e77d72',bottom:1.72},{key:'dur',name:'Duration',color:'#ab95fa',bottom:3.09}];
 const defaults=[
-{id:1,name:'Medication delivery',x:80,y:27,crit:78,urg:55,dur:23},
-{id:2,name:'Casual conversation',x:8,y:91,crit:13,urg:12,dur:53},
-{id:3,name:'Exercise coaching',x:66,y:76,crit:55,urg:34,dur:76},
-{id:4,name:'Laundry',x:92,y:8,crit:24,urg:16,dur:82},
-{id:5,name:'Appointment reminder',x:12,y:35,crit:51,urg:73,dur:12},
-{id:6,name:'Distress response',x:46,y:89,crit:98,urg:99,dur:34},
-{id:7,name:'Family video call',x:16,y:95,crit:18,urg:27,dur:67},
-{id:8,name:'Meal preparation',x:90,y:46,crit:68,urg:50,dur:86}];
+{id:1,name:'Shave',x:5,y:3,crit:7,urg:7,dur:5},
+{id:2,name:'Wash/comb hair',x:5,y:3,crit:4,urg:7,dur:4},
+{id:3,name:'Bathe',x:7,y:5,crit:5,urg:7,dur:7},
+{id:4,name:'Eat/feed myself',x:5,y:3,crit:6,urg:7,dur:6},
+{id:5,name:'Get dressed',x:7,y:4,crit:4,urg:6,dur:5},
+{id:6,name:'Brush teeth',x:5,y:2,crit:5,urg:7,dur:4},
+{id:7,name:'Walk',x:8,y:6,crit:3,urg:4,dur:8},
+{id:8,name:'Entertain guests',x:3,y:8,crit:1,urg:3,dur:8},
+{id:9,name:'Be entertained',x:3,y:8,crit:1,urg:2,dur:6},
+{id:10,name:'Call family/friends',x:3,y:6,crit:2,urg:6,dur:6},
+{id:11,name:'Learn new skills',x:6,y:8,crit:4,urg:2,dur:9},
+{id:12,name:'Get information on hobbies',x:2,y:8,crit:1,urg:4,dur:5},
+{id:13,name:'Learn to use new technology',x:3,y:7,crit:2,urg:3,dur:5},
+{id:14,name:'Decide medication to take',x:4,y:6,crit:8,urg:8,dur:4},
+{id:15,name:'Take medicine',x:6,y:4,crit:8,urg:8,dur:3},
+{id:16,name:'Exercise',x:6,y:6,crit:3,urg:4,dur:7},
+{id:17,name:'Call doctors',x:3,y:6,crit:2,urg:8,dur:6},
+{id:18,name:'Remind to take medicine',x:2,y:4,crit:8,urg:8,dur:2},
+{id:19,name:'Prepare meals',x:8,y:5,crit:5,urg:4,dur:8}];
 let tasks=structuredClone(defaults),selected=1,az=.55,el=.43,zoom=1,showAll=true,hit=[],drag=null,W=800,H=600;
-let layers={crit:{show:true,filter:false,min:60},urg:{show:true,filter:false,min:60},dur:{show:true,filter:false,min:60}};
+let layers={crit:{show:true,filter:false,min:6},urg:{show:true,filter:false,min:6},dur:{show:true,filter:false,min:6}};
 const chosen=()=>tasks.find(t=>t.id===selected);
 const qualify=t=>defs.every(d=>!layers[d.key].show||!layers[d.key].filter||t[d.key]>=layers[d.key].min);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
+const clamp=n=>Math.max(0,Math.min(10,Math.round(n)));
 function projection(){
  const right=[Math.cos(az),Math.sin(az),0],up=[-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)];
  const raw=(x,y,z)=>({u:x*right[0]+y*right[1],v:x*up[0]+y*up[1]+(z-1.9)*up[2]});
@@ -73,7 +84,7 @@ function render(){
  poly(corners.map(([x,y])=>P(x,y,0)),'#20334b');
  for(let i=0;i<=5;i++){let a=-1.25+i*.5;line(P(a,-1.25,0),P(a,1.25,0),'#42536c');line(P(-1.25,a,0),P(1.25,a,0),'#42536c')}
  text('X · PHYSICAL',P(0,-1.62,0),'#eaf1fb',12,'center',true);text('Y · SOCIAL',P(-1.6,0,0),'#eaf1fb',12,'center',true);
- for(let n of [0,50,100]){let v=(n-50)*.025;text(String(n),P(v,-1.38,0),'#a4b7ce',10);text(String(n),P(-1.43,v,0),'#a4b7ce',10)}
+ for(let n of [0,5,10]){let v=(n-5)*.25;text(String(n),P(v,-1.38,0),'#a4b7ce',10);text(String(n),P(-1.43,v,0),'#a4b7ce',10)}
  for(let i=0;i<defs.length;i++){
   const d=defs[i];if(!layers[d.key].show)continue;const b=d.bottom,t=b+.86;
   let low=corners.map(([x,y])=>P(x,y,b)),high=corners.map(([x,y])=>P(x,y,t));
@@ -81,22 +92,22 @@ function render(){
   for(let j=0;j<4;j++){let k=(j+1)%4;line(low[j],low[k],d.color+'99');line(high[j],high[k],d.color+'88');line(low[j],high[j],d.color+'88')}
   for(let j=1;j<5;j++){let v=-1.25+j*.5;line(P(v,-1.25,b),P(v,1.25,b),d.color+'44');line(P(-1.25,v,b),P(1.25,v,b),d.color+'44')}
   line(P(-1.25,-1.25,b),P(-1.25,-1.25,t),d.color,2.5);
-  for(let n of [0,50,100])text(String(n),P(-1.45,-1.25,b+n*.86/100),'#c0cde0',10);
+  for(let n of [0,5,10])text(String(n),P(-1.45,-1.25,b+n*.86/10),'#c0cde0',10);
   text('Z'+(i+1)+' · '+d.name.toUpperCase(),P(1.42,-1.25,b+.42),d.color,11,'left',true);
  }
  const shown=tasks.filter(t=>showAll||t.id===selected);
  for(const t of shown){
-  let x=(t.x-50)*.025,y=(t.y-50)*.025,p=P(x,y,0);
+  let x=(t.x-5)*.25,y=(t.y-5)*.25,p=P(x,y,0);
   dot(p,t.id===selected?6:4,t.id===selected?'#f1b74e':qualify(t)?'#63a7e7':'#778498');
   hit.push({p,id:t.id});
  }
- const s=chosen(),sx=(s.x-50)*.025,sy=(s.y-50)*.025;
+ const s=chosen(),sx=(s.x-5)*.25,sy=(s.y-5)*.25;
  let prev=P(sx,sy,0);
- for(const d of defs)if(layers[d.key].show){let q=P(sx,sy,d.bottom+.86*s[d.key]/100);line(prev,q,'#f1b74e',2,[5,5]);prev=q}
+ for(const d of defs)if(layers[d.key].show){let q=P(sx,sy,d.bottom+.86*s[d.key]/10);line(prev,q,'#f1b74e',2,[5,5]);prev=q}
  for(const d of defs){
   if(!layers[d.key].show)continue;
   for(const t of shown){
-   let p=P((t.x-50)*.025,(t.y-50)*.025,d.bottom+.86*t[d.key]/100);
+   let p=P((t.x-5)*.25,(t.y-5)*.25,d.bottom+.86*t[d.key]/10);
    let active=t.id===selected,match=qualify(t);
    dot(p,active?7:5,active?'#f1b74e':match?'#63a7e7':'#778498');
    if(active){text(String(t[d.key]),{x:p.x+13,y:p.y-10},d.color,11,'left',true);text(t.name,{x:p.x+12,y:p.y+12},'#eaf1fb',10,'left')}
@@ -107,25 +118,25 @@ function render(){
 function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
 function editor(){
  $('task').innerHTML=tasks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('task').value=selected;$('name').value=chosen().name;
- $('scores').innerHTML=[{key:'x',name:'X · Physical'},{key:'y',name:'Y · Social'},...defs].map(d=>`<div class="row"><label for="score-${d.key}">${d.name}</label><strong id="label-${d.key}">${chosen()[d.key]}/100</strong></div><input id="score-${d.key}" data-score="${d.key}" type="range" min="0" max="100" value="${chosen()[d.key]}">`).join('');
+ $('scores').innerHTML=[{key:'x',name:'X · Physical'},{key:'y',name:'Y · Social'},...defs].map(d=>`<div class="row"><label for="score-${d.key}">${d.name}</label><strong id="label-${d.key}">${chosen()[d.key]}/10</strong></div><input id="score-${d.key}" data-score="${d.key}" type="range" min="0" max="10" value="${chosen()[d.key]}">`).join('');
 }
 function filterUI(){
- $('layers').innerHTML=defs.map((d,i)=>{let l=layers[d.key];return `<div class="layer" style="--accent:${d.color};opacity:${l.show?1:.6}"><label><input type="checkbox" data-show="${d.key}" ${l.show?'checked':''}> Z${i+1} · ${d.name}</label><div class="row"><label><input type="checkbox" data-filter="${d.key}" ${l.filter?'checked':''} ${l.show?'':'disabled'}> Minimum threshold</label><strong id="minlabel-${d.key}">${l.min}/100</strong></div><input type="range" data-min="${d.key}" min="0" max="100" value="${l.min}" ${l.show&&l.filter?'':'disabled'} style="accent-color:${d.color}"></div>`}).join('');
+ $('layers').innerHTML=defs.map((d,i)=>{let l=layers[d.key];return `<div class="layer" style="--accent:${d.color};opacity:${l.show?1:.6}"><label><input type="checkbox" data-show="${d.key}" ${l.show?'checked':''}> Z${i+1} · ${d.name}</label><div class="row"><label><input type="checkbox" data-filter="${d.key}" ${l.filter?'checked':''} ${l.show?'':'disabled'}> Minimum threshold</label><strong id="minlabel-${d.key}">${l.min}/10</strong></div><input type="range" data-min="${d.key}" min="0" max="10" value="${l.min}" ${l.show&&l.filter?'':'disabled'} style="accent-color:${d.color}"></div>`}).join('');
  status();
 }
 function status(){let count=tasks.filter(qualify).length;$('count').textContent=count+' / '+tasks.length+' matching';$('status').textContent=`${count} of ${tasks.length} tasks match. Selected: ${chosen().name} (${qualify(chosen())?'included':'filtered out'}).`}
 function refresh(){editor();filterUI();render()}
 $('task').onchange=e=>{selected=Number(e.target.value);refresh()};
 $('name').oninput=e=>{chosen().name=e.target.value||'Untitled task';$('task').selectedOptions[0].textContent=chosen().name;status();render()};
-$('add').onclick=()=>{let id=Math.max(0,...tasks.map(t=>t.id))+1;tasks.push({id,name:'New task '+id,x:50,y:50,crit:50,urg:50,dur:50});selected=id;refresh();$('name').focus();$('name').select()};
+$('add').onclick=()=>{let id=Math.max(0,...tasks.map(t=>t.id))+1;tasks.push({id,name:'New task '+id,x:5,y:5,crit:5,urg:5,dur:5});selected=id;refresh();$('name').focus();$('name').select()};
 $('remove').onclick=()=>{if(tasks.length<=1)return alert('At least one task is required.');tasks=tasks.filter(t=>t.id!==selected);selected=tasks[0].id;refresh()};
 $('clear').onclick=()=>{defs.forEach(d=>layers[d.key].filter=false);filterUI();render()};
 $('all').onchange=e=>{showAll=e.target.checked;render()};
 $('view').onclick=()=>{az=.55;el=.43;zoom=1;render()};
-$('reset').onclick=()=>{tasks=structuredClone(defaults);selected=1;az=.55;el=.43;zoom=1;showAll=true;$('all').checked=true;layers={crit:{show:true,filter:false,min:60},urg:{show:true,filter:false,min:60},dur:{show:true,filter:false,min:60}};refresh()};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify({tasks,layers},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='task-taxonomy.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.tasks)||!data.tasks.length)throw Error('Missing tasks');tasks=data.tasks.map((t,i)=>({id:i+1,name:String(t.name||'Task '+(i+1)),x:clamp(t.x),y:clamp(t.y),crit:clamp(t.crit),urg:clamp(t.urg),dur:clamp(t.dur)}));selected=1;if(data.layers)for(const d of defs){let l=data.layers[d.key];if(l)layers[d.key]={show:!!l.show,filter:!!l.filter,min:clamp(l.min)}}refresh()}catch(err){alert('Could not import JSON: '+err.message)}e.target.value=''};
-document.addEventListener('input',e=>{let k=e.target.dataset.score;if(k){chosen()[k]=+e.target.value;$('label-'+k).textContent=e.target.value+'/100';status();render()}let m=e.target.dataset.min;if(m){layers[m].min=+e.target.value;$('minlabel-'+m).textContent=e.target.value+'/100';status();render()}});
+$('reset').onclick=()=>{tasks=structuredClone(defaults);selected=1;az=.55;el=.43;zoom=1;showAll=true;$('all').checked=true;layers={crit:{show:true,filter:false,min:6},urg:{show:true,filter:false,min:6},dur:{show:true,filter:false,min:6}};refresh()};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({scoreMax:10,tasks,layers},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='task-taxonomy.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.tasks)||!data.tasks.length)throw Error('Missing tasks');const divisor=data.scoreMax===10?1:10;tasks=data.tasks.map((t,i)=>({id:i+1,name:String(t.name||'Task '+(i+1)),x:clamp(t.x/divisor),y:clamp(t.y/divisor),crit:clamp(t.crit/divisor),urg:clamp(t.urg/divisor),dur:clamp(t.dur/divisor)}));selected=1;if(data.layers)for(const d of defs){let l=data.layers[d.key];if(l)layers[d.key]={show:!!l.show,filter:!!l.filter,min:clamp(l.min/divisor)}}refresh()}catch(err){alert('Could not import JSON: '+err.message)}e.target.value=''};
+document.addEventListener('input',e=>{let k=e.target.dataset.score;if(k){chosen()[k]=+e.target.value;$('label-'+k).textContent=e.target.value+'/10';status();render()}let m=e.target.dataset.min;if(m){layers[m].min=+e.target.value;$('minlabel-'+m).textContent=e.target.value+'/10';status();render()}});
 document.addEventListener('change',e=>{let k=e.target.dataset.show;if(k){layers[k].show=e.target.checked;filterUI();render()}k=e.target.dataset.filter;if(k){layers[k].filter=e.target.checked;filterUI();render()}});
 function point(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,origin:point(e),moved:false};canvas.setPointerCapture(e.pointerId)});
