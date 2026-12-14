@@ -1,150 +1,154 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="duck.svg">
-<title>3D Assistive Robot Task Taxonomy</title>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="duck.svg"><title>Assistive Task Taxonomy | Interactive Explorer</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,sans-serif;color-scheme:dark;--bg:#0d1523;--panel:#172338;--line:#34465f;--text:#edf3fc;--muted:#a2b3c9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
-header{padding:22px max(20px,calc((100vw - 1500px)/2));border-bottom:1px solid var(--line)}
-h1{font-size:23px;margin:0 0 6px}p{color:var(--muted);margin:0;font-size:13px;line-height:1.5}
-main{max-width:1500px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,.8fr);gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-h2{font-size:15px;margin:0 0 12px}button,input,select{font:inherit}button,select,input[type=text]{background:#24344b;color:var(--text);border:1px solid #465c78;border-radius:8px;padding:9px 11px}button{cursor:pointer}button:hover{background:#30445e}
-input[type=text],select{width:100%}input[type=range]{width:100%;accent-color:#6ca9f0;cursor:pointer}
-canvas{width:100%;height:min(72vh,690px);min-height:420px;display:block;background:#111e30;border-radius:10px;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}.hint{font-size:12px;color:var(--muted);margin-top:9px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;font-size:13px}
-.side{display:flex;flex-direction:column;gap:16px}.layer{border:1px solid var(--line);border-left:4px solid var(--accent);padding:12px;border-radius:9px;margin-top:10px;background:#1b2b42}
-.layer label{display:flex;align-items:center;gap:8px;font-weight:600}.layer input[type=checkbox]{accent-color:var(--accent)}
-.status{padding:12px;border-radius:9px;background:#21334b;margin-top:12px;font-size:13px}
-small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}footer{padding:8px 20px 28px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:850px){main{grid-template-columns:1fr}canvas{height:480px}header{padding:20px}}
-</style></head><body>
-<header><h1>3D Assistive Robot Task Taxonomy</h1><p>Physical × Social task composition with independent vertical layers for Criticality, Urgency and Duration.</p></header>
-<main>
-<section class="panel"><div class="bar"><h2 style="margin:0">Interactive 3D space</h2><div class="actions"><button id="view">Reset view</button><button id="reset">Reset tasks</button></div></div>
-<canvas id="scene" aria-label="Rotatable 3D task taxonomy"></canvas>
-<div class="hint">Drag to rotate · Scroll or pinch to zoom · Click a task point to select · Arrow keys rotate when canvas is focused.</div>
-<div class="row"><label><input id="all" type="checkbox" checked> Show all tasks</label><span id="count"></span></div>
-<div class="hint">Blue = matching task · Gold = selected task · Gray = filtered task. Each task appears on every visible Z layer.</div>
-</section>
-<aside class="side">
-<section class="panel"><div class="bar"><h2 style="margin:0">Task editor</h2><button id="add">+ Add task</button></div>
-<select id="task"></select><div style="margin-top:10px"><input id="name" type="text" aria-label="Task name"></div><div id="scores"></div>
-<div class="actions" style="margin-top:14px"><button id="remove">Delete selected</button><button id="export">Export JSON</button><label style="cursor:pointer;background:#24344b;border:1px solid #465c78;border-radius:8px;padding:9px 11px;font-size:13px">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div>
-</section>
-<section class="panel"><h2>Z layers and filters</h2><p>Toggle layers or set minimum scores to filter the displayed tasks.</p><div id="layers"></div><button id="clear" style="width:100%;margin-top:12px">Clear all filters</button><div id="status" class="status"></div></section>
-</aside></main>
-<footer>Conceptual taxonomy. Scores are illustrative (0–10), not empirically validated. Each Z layer has its own vertical scale.</footer>
+:root {
+  color-scheme:dark;
+  --page:#0a111f; --page-glow:#18263e; --panel:#111b2c; --panel-hover:#19263a;
+  --panel-raised:#152237; --panel-border:#28374d; --divider:#27364a;
+  --text:#eaf1fb; --subtext:#a3b3c8; --muted:#8296b0; --lowkey:#7490ad;
+  --control:#1b2940; --control-border:#384961; --control-hover:#263b59;
+  --accent:#8cb5ff; --accent-strong:#bfd3ff; --accent-bg:#243d62; --accent-border:#4a79bc;
+  --chip:#1a2a43; --tooltip:#26354d; --tooltip-text:#f6f9ff;
+  --chart-grid:#273850; --chart-outline:#405876; --chart-axis:#bcd0e8;
+  --chart-tick:#8ca1bc; --chart-paint:#111b2c; --chart-radar-fill:#142139;
+  --chart-unselected:#637b97; --plot-border:#0a111f;
+  --shadow:0 12px 44px #00000035;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  background:var(--page);color:var(--text);
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --page:#f4f7fb; --page-glow:#e7edf9; --panel:#ffffff; --panel-hover:#f6f9ff;
+  --panel-raised:#fff; --panel-border:#e1e7ef; --divider:#e9eef4;
+  --text:#182639; --subtext:#566b85; --muted:#718096; --lowkey:#7c8b9c;
+  --control:#fff; --control-border:#d8e1ec; --control-hover:#eff5ff;
+  --accent:#244ea8; --accent-strong:#1b3978; --accent-bg:#e9f0ff; --accent-border:#a9c0f9;
+  --chip:#f1f5fa; --tooltip:#152840; --tooltip-text:#ffffff;
+  --chart-grid:#e1e7ef; --chart-outline:#9aaac0; --chart-axis:#425670;
+  --chart-tick:#8592a3; --chart-paint:#fff; --chart-radar-fill:#f9fbff;
+  --chart-unselected:#9dadc2; --plot-border:#fff;
+  --shadow:0 5px 25px #263a5509;
+}
+*{box-sizing:border-box}
+body {margin:0;padding:26px;background:radial-gradient(ellipse 950px 420px at 50% -90px,var(--page-glow),transparent 80%),var(--page);min-height:100vh}
+button,input,select {font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.shell{max-width:1300px;margin:auto}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--accent);font-weight:800;text-transform:uppercase}
+#themeToggle{border:1px solid var(--control-border);background:var(--control);color:var(--subtext);padding:8px 13px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+#themeToggle:hover{color:var(--text);background:var(--control-hover)}
+h1{font-size:27px;letter-spacing:-.7px;margin:0 0 7px}
+p{font-size:14px;color:var(--subtext);line-height:1.5;margin:0 0 18px}
+.tabs{display:inline-flex;background:var(--panel-raised);border:1px solid var(--panel-border);padding:4px;border-radius:12px;margin:0 0 16px;gap:3px}
+.tab{border:0;background:transparent;border-radius:9px;padding:11px 18px;color:var(--subtext);cursor:pointer;font-size:13px;font-weight:650}
+.tab:hover{background:var(--panel-hover);color:var(--text)}
+.tab.active{color:var(--accent-strong);background:var(--accent-bg);box-shadow:0 2px 7px #00000012}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:15px;box-shadow:var(--shadow)}
+.viz{padding:18px;min-height:560px}
+.viz-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+h2{font-size:16px;margin:0 0 5px}
+small,.muted{font-size:12px;color:var(--muted)}
+.view-control{display:flex;gap:5px;align-items:center}
+.view-control button{font-weight:650;border:1px solid var(--control-border);background:var(--control);color:var(--subtext);border-radius:8px;padding:8px 11px;cursor:pointer;font-size:12px}
+.view-control button.on{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-strong)}
+.view-control button:hover{filter:brightness(1.12)}
+#plot.rotatable{cursor:grab;touch-action:none;user-select:none}#plot.rotatable:active{cursor:grabbing}
+.graph{display:block;width:100%;height:auto;max-height:610px}.radar{max-height:530px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;margin-top:4px}
+.legend span{display:flex;align-items:center;gap:6px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.side{padding:18px;align-self:start}.side h2{font-size:14px}
+.search{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--control-border);background:var(--control);color:var(--text);font-size:13px;margin:9px 0 11px}
+.search::placeholder{color:var(--muted)}
+.items{max-height:330px;overflow:auto;border:1px solid var(--panel-border);border-radius:9px}
+.item{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:9px 10px;border-bottom:1px solid var(--divider);cursor:pointer}
+.item:last-child{border-bottom:0}.item:hover{background:var(--panel-hover)}
+.item input{accent-color:var(--accent);cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions button{border:1px solid var(--control-border);border-radius:8px;background:var(--control);padding:9px 11px;cursor:pointer;color:var(--subtext);font-size:12px;font-weight:650}
+.actions button:hover{background:var(--control-hover);color:var(--text)}
+.pill{background:var(--accent-bg);color:var(--accent-strong);padding:3px 7px;border-radius:20px;font-size:11px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;min-height:20px;margin-top:10px}
+.tag{display:flex;gap:6px;align-items:center;background:var(--chip);padding:5px 7px;border-radius:8px;font-size:11px}
+.tag button{border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:0 2px}
+.section{border-top:1px solid var(--divider);margin-top:17px;padding-top:15px}
+.filter{margin-top:13px}.filter label{display:flex;justify-content:space-between;font-size:12px;font-weight:650;color:var(--subtext)}
+.filter input{width:100%;accent-color:var(--accent);margin:8px 0 0}
+.filters-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:10px}
+.map-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--subtext)}
+.map-controls button{padding:7px 10px;border:1px solid var(--control-border);border-radius:7px;background:var(--control);color:var(--text);cursor:pointer;font-size:12px}
+.map-controls select{padding:7px;border:1px solid var(--control-border);border-radius:7px;color:var(--text);background:var(--control);font-size:12px}
+.hidden{display:none!important}
+.bottom{margin-top:17px;padding:14px 17px;overflow-x:auto}.bottom table{border-collapse:collapse;width:100%;font-size:12px}
+.bottom th,.bottom td{padding:9px;text-align:left;border-bottom:1px solid var(--divider)}
+.bottom th{color:var(--muted);font-weight:650}.bottom tr:last-child td{border-bottom:0}
+.helper{font-size:12px;color:var(--muted);margin:11px 0 2px}
+.tip{position:fixed;z-index:10;background:var(--tooltip);color:var(--tooltip-text);border:1px solid var(--control-border);border-radius:8px;font-size:12px;padding:9px 11px;pointer-events:none;box-shadow:0 10px 23px #00000045;max-width:260px;line-height:1.5}
+.axis-label{font-size:12px;font-weight:650;fill:var(--chart-axis)}
+.tick{font-size:10px;fill:var(--chart-tick)}
+.point{cursor:pointer;transition:opacity .15s}.point:hover{opacity:.95}
+.caption{font-size:12px;color:var(--muted);margin-top:10px}
+.mobile-scroll{overflow-x:auto}
+@media(max-width:850px){body{padding:12px}.layout{grid-template-columns:1fr}.viz{min-height:0;padding:12px}.items{max-height:240px}h1{font-size:22px}.graph{min-width:0}.tabs{width:100%;display:flex}.tab{flex:1;padding:10px 6px;font-size:12px}}
+</style></head><body><div class="shell"><div class="masthead"><div class="eyebrow">Human–Robot Interaction · Research visualizer</div><button id="themeToggle" type="button" aria-label="Switch to light mode">☀ Light mode</button></div><h1>Multidimensional Assistive Task Taxonomy</h1><p>Explore 48 household activities across physical (P), social (S), criticality (C), urgency (U), and duration (D). All ratings are illustrative user-provided scores on a 0–10 scale.</p>
+<div class="tabs" role="tablist" aria-label="Visualization mode"><button id="tabMap" class="tab active" role="tab" aria-selected="true">Physical–social explorer</button><button id="tabRadar" class="tab" role="tab" aria-selected="false">Radar comparison</button></div>
+<div class="layout"><main class="panel viz"><div class="viz-top"><div><h2 id="vizTitle">Physical–social task landscape</h2><div class="muted" id="vizSubtitle">All tasks positioned by their P and S scores; filter by additional dimensions.</div></div><div class="view-control" id="mapMode"><button id="mode2d" class="on">2D grid</button><button id="mode3d">3D layers</button></div></div>
+<div id="layerControl" class="map-controls hidden">
+<label for="layerDisplay">3D display</label><select id="layerDisplay"><option value="all">C + U + D · three layers</option><option value="single">Single dimension as Z</option></select>
+<label id="heightLabel" for="heightAxis" class="hidden">Z-axis</label><select id="heightAxis" class="hidden"><option value="2">Criticality (C)</option><option value="3">Urgency (U)</option><option value="4">Duration (D)</option></select>
+<button id="resetCamera" type="button">Reset camera</button><span class="muted">Drag to rotate · Scroll to zoom</span></div>
+<svg id="plot" class="graph" viewBox="0 0 850 570" role="img" aria-label="Task plot"></svg><div id="legend" class="legend"></div><div class="caption" id="vizCaption">Click any task point to add or remove it from the comparison. Hover for all five dimension scores.</div></main>
+<aside class="panel side"><h2>Compare activities <span id="count" class="pill">3 selected</span></h2><input id="search" class="search" placeholder="Search all 48 activities…" aria-label="Search activities"><div id="items" class="items"></div><div class="section"><h2>Selected tasks</h2><div id="tags" class="tags"></div><div class="actions"><button id="clear">Clear selection</button><button id="example">Example comparison</button></div></div><div id="filtersBox" class="section"><h2>Contextual dimension filters</h2><div class="muted">Show activities meeting each minimum score.</div><div id="filters"></div><div class="actions"><button id="resetFilters">Reset filters</button></div><div class="filters-note">These sliders filter which activities appear on the map. Selected activities remain in your comparison list even when filtered out. For 3D layers, choose the contextual dimension used as height.</div></div><div class="helper">Select up to six tasks for a readable radar overlay. The same selection is shared between both visualizers.</div></aside></div>
+<section class="panel bottom"><h2>Selected activity scores</h2><table><thead><tr><th>Task</th><th>Physical (P)</th><th>Social (S)</th><th>Criticality (C)</th><th>Urgency (U)</th><th>Duration (D)</th></tr></thead><tbody id="tableBody"></tbody></table></section></div><div id="tooltip" class="tip hidden"></div>
 <script>
-(()=>{
-const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');
-const defs=[{key:'crit',name:'Criticality',color:'#e6b14d',bottom:.35},{key:'urg',name:'Urgency',color:'#e77d72',bottom:1.72},{key:'dur',name:'Duration',color:'#ab95fa',bottom:3.09}];
-const defaults=[
-{id:1,name:'Shave',x:5,y:3,crit:7,urg:7,dur:5},
-{id:2,name:'Wash/comb hair',x:5,y:3,crit:4,urg:7,dur:4},
-{id:3,name:'Bathe',x:7,y:5,crit:5,urg:7,dur:7},
-{id:4,name:'Eat/feed myself',x:5,y:3,crit:6,urg:7,dur:6},
-{id:5,name:'Get dressed',x:7,y:4,crit:4,urg:6,dur:5},
-{id:6,name:'Brush teeth',x:5,y:2,crit:5,urg:7,dur:4},
-{id:7,name:'Walk',x:8,y:6,crit:3,urg:4,dur:8},
-{id:8,name:'Entertain guests',x:3,y:8,crit:1,urg:3,dur:8},
-{id:9,name:'Be entertained',x:3,y:8,crit:1,urg:2,dur:6},
-{id:10,name:'Call family/friends',x:3,y:6,crit:2,urg:6,dur:6},
-{id:11,name:'Learn new skills',x:6,y:8,crit:4,urg:2,dur:9},
-{id:12,name:'Get information on hobbies',x:2,y:8,crit:1,urg:4,dur:5},
-{id:13,name:'Learn to use new technology',x:3,y:7,crit:2,urg:3,dur:5},
-{id:14,name:'Decide medication to take',x:4,y:6,crit:8,urg:8,dur:4},
-{id:15,name:'Take medicine',x:6,y:4,crit:8,urg:8,dur:3},
-{id:16,name:'Exercise',x:6,y:6,crit:3,urg:4,dur:7},
-{id:17,name:'Call doctors',x:3,y:6,crit:2,urg:8,dur:6},
-{id:18,name:'Remind to take medicine',x:2,y:4,crit:8,urg:8,dur:2},
-{id:19,name:'Prepare meals',x:8,y:5,crit:5,urg:4,dur:8}];
-let tasks=structuredClone(defaults),selected=1,az=.55,el=.43,zoom=1,showAll=true,hit=[],drag=null,W=800,H=600;
-let layers={crit:{show:true,filter:false,min:6},urg:{show:true,filter:false,min:6},dur:{show:true,filter:false,min:6}};
-const chosen=()=>tasks.find(t=>t.id===selected);
-const qualify=t=>defs.every(d=>!layers[d.key].show||!layers[d.key].filter||t[d.key]>=layers[d.key].min);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-const clamp=n=>Math.max(0,Math.min(10,Math.round(n)));
-function projection(){
- const right=[Math.cos(az),Math.sin(az),0],up=[-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)];
- const raw=(x,y,z)=>({u:x*right[0]+y*right[1],v:x*up[0]+y*up[1]+(z-1.9)*up[2]});
- let corners=[];for(let x of [-1.8,1.8])for(let y of [-1.8,1.8])for(let z of [-.3,4.2])corners.push(raw(x,y,z));
- let us=corners.map(c=>c.u),vs=corners.map(c=>c.v),minU=Math.min(...us),maxU=Math.max(...us),minV=Math.min(...vs),maxV=Math.max(...vs);
- let scale=Math.min((W-70)/(maxU-minU),(H-90)/(maxV-minV))*zoom;
- return (x,y,z)=>{let p=raw(x,y,z);return{x:W/2+(p.u-(minU+maxU)/2)*scale,y:H/2-(p.v-(minV+maxV)/2)*scale}};
+const DATA=[{"name": "Shave", "values": [7, 3, 6, 5, 4]}, {"name": "Wash/comb hair", "values": [6, 4, 6, 6, 3]}, {"name": "Bathe", "values": [8, 5, 7, 6, 6]}, {"name": "Eat/feed myself", "values": [6, 2, 8, 7, 5]}, {"name": "Get dressed", "values": [7, 5, 7, 8, 5]}, {"name": "Brush teeth", "values": [6, 1, 7, 5, 4]}, {"name": "Walk", "values": [9, 7, 6, 4, 7]}, {"name": "Entertain guests", "values": [5, 8, 3, 2, 8]}, {"name": "Be entertained", "values": [5, 9, 4, 3, 7]}, {"name": "Call family/friends", "values": [4, 5, 6, 5, 5]}, {"name": "Learn new skills", "values": [5, 7, 5, 3, 7]}, {"name": "Get information on hobbies", "values": [2, 9, 5, 9, 6]}, {"name": "Learn to use new technology", "values": [3, 7, 6, 3, 7]}, {"name": "Decide medication to take", "values": [2, 5, 9, 9, 3]}, {"name": "Take medicine", "values": [6, 3, 9, 7, 2]}, {"name": "Exercise", "values": [9, 6, 7, 4, 7]}, {"name": "Call doctors", "values": [4, 5, 8, 9, 3]}, {"name": "Remind to take medicine", "values": [1, 3, 9, 9, 1]}, {"name": "Prepare meals", "values": [8, 6, 8, 7, 8]}, {"name": "Set table", "values": [7, 5, 6, 6, 6]}, {"name": "Grocery shop", "values": [4, 6, 5, 4, 3]}, {"name": "Repair plumbing", "values": [8, 2, 7, 3, 6]}, {"name": "Wash dishes by hand", "values": [6, 4, 6, 2, 7]}, {"name": "Clean/stock refrigerator", "values": [7, 5, 7, 4, 6]}, {"name": "Laundry", "values": [6, 5, 6, 2, 6]}, {"name": "Painting", "values": [5, 7, 4, 3, 7]}, {"name": "Water plants", "values": [6, 6, 2, 1, 4]}, {"name": "Sort mail", "values": [5, 4, 5, 1, 3]}, {"name": "Garden/prune", "values": [8, 7, 2, 2, 5]}, {"name": "Load/unload dishwasher", "values": [7, 5, 6, 4, 6]}, {"name": "Take out trash/recyclables", "values": [6, 1, 7, 4, 3]}, {"name": "Make bed/change sheets", "values": [8, 3, 6, 2, 6]}, {"name": "Change light bulbs", "values": [6, 1, 5, 4, 2]}, {"name": "Clean bathrooms", "values": [8, 2, 7, 3, 6]}, {"name": "Clean windows", "values": [7, 3, 5, 2, 5]}, {"name": "Sweep/scrub/mop floors", "values": [8, 2, 6, 3, 7]}, {"name": "Control pests/rodents", "values": [6, 3, 8, 1, 3]}, {"name": "Clean kitchen", "values": [7, 2, 6, 3, 6]}, {"name": "Maintain lawn/rake leaves", "values": [7, 4, 5, 1, 7]}, {"name": "Get weather/news", "values": [2, 6, 4, 7, 2]}, {"name": "Remind of appointments", "values": [1, 3, 6, 9, 1]}, {"name": "Remind of daily activities", "values": [1, 4, 4, 9, 1]}, {"name": "Monitor home/warn of dangers", "values": [5, 2, 8, 6, 9]}, {"name": "Open and close doors/drawers", "values": [6, 1, 5, 4, 2]}, {"name": "Find/deliver items", "values": [8, 5, 3, 8, 5]}, {"name": "Reach for objects", "values": [5, 4, 4, 8, 4]}, {"name": "Fetch objects", "values": [7, 5, 3, 8, 5]}, {"name": "Pick up/move heavy objects", "values": [9, 3, 6, 5, 4]}];
+const NAMES=['Physical','Social','Criticality','Urgency','Duration'],ABBR=['P','S','C','U','D'];
+const COLORS=['#80aaff','#ff907a','#4bd5ba','#c5a1ff','#f5c76a','#f78ab8'];
+const NS='http://www.w3.org/2000/svg';let selected=['Shave','Entertain guests','Prepare meals'];let view='map',mapMode='2d',filters=[0,0,0];let camera={yaw:-0.72,pitch:0.53,zoom:1};let drag=null;let suppressClick=false;
+const $=id=>document.getElementById(id);const sx=(tag,attrs={},txt)=>{const el=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;return el};
+const clear=el=>el.replaceChildren();const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const find=name=>DATA.find(d=>d.name===name);const isVisible=d=>filters.every((f,i)=>d.values[i+2]>=f);
+function markerColor(name){let i=selected.indexOf(name);return i<0?'var(--chart-unselected)':COLORS[i]}
+function toggle(name){if(selected.includes(name))selected=selected.filter(x=>x!==name);else if(selected.length<6)selected.push(name);render()}
+function showTip(event,d){let tip=$('tooltip');tip.innerHTML=`<strong>${safe(d.name)}</strong><div>${d.values.map((v,i)=>`${ABBR[i]}: ${v}`).join(' &nbsp;·&nbsp; ')}</div>`;tip.classList.remove('hidden');moveTip(event)}
+function moveTip(e){let tip=$('tooltip');tip.style.left=Math.min(e.clientX+15,window.innerWidth-280)+'px';tip.style.top=Math.max(8,Math.min(e.clientY+13,window.innerHeight-70))+'px'}
+function hoverPoint(el,d){el.addEventListener('mouseenter',e=>showTip(e,d));el.addEventListener('mousemove',moveTip);el.addEventListener('mouseleave',()=> $('tooltip').classList.add('hidden'));el.addEventListener('click',()=>toggle(d.name));el.appendChild(sx('title',{},`${d.name}: ${d.values.map((v,i)=>ABBR[i]+' '+v).join(', ')}`))}
+function renderRadar(){let s=$('plot');s.setAttribute('viewBox','0 0 850 570');let cx=425,cy=275,R=190;let coord=(i,r)=>{let a=-Math.PI/2+i*Math.PI*2/5;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};let pts=a=>a.map((v,i)=>coord(i,R*v/10).join(',')).join(' ');
+for(let n=2;n<=10;n+=2){s.appendChild(sx('polygon',{points:pts([n,n,n,n,n]),fill:n==10?'var(--chart-radar-fill)':'none',stroke:'var(--chart-outline)','stroke-width':1}));let [tx,ty]=coord(0,R*n/10);s.appendChild(sx('text',{x:tx+8,y:ty-5,class:'tick'},String(n)))}
+NAMES.forEach((n,i)=>{let [x,y]=coord(i,R);s.appendChild(sx('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'var(--chart-grid)'}));let [tx,ty]=coord(i,R+38);s.appendChild(sx('text',{x:tx,y:ty,'text-anchor':tx<cx-22?'end':tx>cx+22?'start':'middle','dominant-baseline':'middle',class:'axis-label'},`${n} (${ABBR[i]})`))});
+selected.forEach((name,i)=>{let d=find(name),color=COLORS[i];s.appendChild(sx('polygon',{points:pts(d.values),fill:color,'fill-opacity':.13,stroke:color,'stroke-width':2.6,'stroke-linejoin':'round'}));d.values.forEach((v,k)=>{let [x,y]=coord(k,R*v/10);let point=sx('circle',{cx:x,cy:y,r:5,fill:color,stroke:'var(--plot-border)','stroke-width':1.4});hoverPoint(point,d);s.appendChild(point)})});
 }
-function line(a,b,color='#536783',width=1,dash=[]){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
-function poly(ps,fill){ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
-function dot(p,r,fill,outline='#111e30'){ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=outline;ctx.stroke()}
-function text(s,p,color='#dce8f6',size=11,align='center',bold=false){ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=`${bold?'700':'500'} ${size}px system-ui`;ctx.fillText(s,p.x,p.y)}
-function render(){
- const P=projection();ctx.clearRect(0,0,W,H);hit=[];
- const corners=[[-1.25,-1.25],[1.25,-1.25],[1.25,1.25],[-1.25,1.25]];
- poly(corners.map(([x,y])=>P(x,y,0)),'#20334b');
- for(let i=0;i<=5;i++){let a=-1.25+i*.5;line(P(a,-1.25,0),P(a,1.25,0),'#42536c');line(P(-1.25,a,0),P(1.25,a,0),'#42536c')}
- text('X · PHYSICAL',P(0,-1.62,0),'#eaf1fb',12,'center',true);text('Y · SOCIAL',P(-1.6,0,0),'#eaf1fb',12,'center',true);
- for(let n of [0,5,10]){let v=(n-5)*.25;text(String(n),P(v,-1.38,0),'#a4b7ce',10);text(String(n),P(-1.43,v,0),'#a4b7ce',10)}
- for(let i=0;i<defs.length;i++){
-  const d=defs[i];if(!layers[d.key].show)continue;const b=d.bottom,t=b+.86;
-  let low=corners.map(([x,y])=>P(x,y,b)),high=corners.map(([x,y])=>P(x,y,t));
-  poly(low,d.color+'22');poly(high,d.color+'0b');
-  for(let j=0;j<4;j++){let k=(j+1)%4;line(low[j],low[k],d.color+'99');line(high[j],high[k],d.color+'88');line(low[j],high[j],d.color+'88')}
-  for(let j=1;j<5;j++){let v=-1.25+j*.5;line(P(v,-1.25,b),P(v,1.25,b),d.color+'44');line(P(-1.25,v,b),P(1.25,v,b),d.color+'44')}
-  line(P(-1.25,-1.25,b),P(-1.25,-1.25,t),d.color,2.5);
-  for(let n of [0,5,10])text(String(n),P(-1.45,-1.25,b+n*.86/10),'#c0cde0',10);
-  text('Z'+(i+1)+' · '+d.name.toUpperCase(),P(1.42,-1.25,b+.42),d.color,11,'left',true);
- }
- const shown=tasks.filter(t=>showAll||t.id===selected);
- for(const t of shown){
-  let x=(t.x-5)*.25,y=(t.y-5)*.25,p=P(x,y,0);
-  dot(p,t.id===selected?6:4,t.id===selected?'#f1b74e':qualify(t)?'#63a7e7':'#778498');
-  hit.push({p,id:t.id});
- }
- const s=chosen(),sx=(s.x-5)*.25,sy=(s.y-5)*.25;
- let prev=P(sx,sy,0);
- for(const d of defs)if(layers[d.key].show){let q=P(sx,sy,d.bottom+.86*s[d.key]/10);line(prev,q,'#f1b74e',2,[5,5]);prev=q}
- for(const d of defs){
-  if(!layers[d.key].show)continue;
-  for(const t of shown){
-   let p=P((t.x-5)*.25,(t.y-5)*.25,d.bottom+.86*t[d.key]/10);
-   let active=t.id===selected,match=qualify(t);
-   dot(p,active?7:5,active?'#f1b74e':match?'#63a7e7':'#778498');
-   if(active){text(String(t[d.key]),{x:p.x+13,y:p.y-10},d.color,11,'left',true);text(t.name,{x:p.x+12,y:p.y+12},'#eaf1fb',10,'left')}
-   hit.push({p,id:t.id});
-  }
- }
+function mapPos(d){return [95+d.values[0]*61,495-d.values[1]*39]}
+function render2d(){let s=$('plot');s.setAttribute('viewBox','0 0 850 570');for(let n=0;n<=10;n+=2){let x=95+n*61,y=495-n*39;s.appendChild(sx('line',{x1:x,y1:105,x2:x,y2:495,stroke:'var(--chart-grid)'}));s.appendChild(sx('line',{x1:95,y1:y,x2:705,y2:y,stroke:'var(--chart-grid)'}));s.appendChild(sx('text',{x,y:513,'text-anchor':'middle',class:'tick'},n));s.appendChild(sx('text',{x:78,y:y+4,'text-anchor':'end',class:'tick'},n))}s.appendChild(sx('line',{x1:95,y1:495,x2:710,y2:495,stroke:'var(--chart-outline)','stroke-width':1.5}));s.appendChild(sx('line',{x1:95,y1:495,x2:95,y2:99,stroke:'var(--chart-outline)','stroke-width':1.5}));s.appendChild(sx('text',{x:400,y:545,'text-anchor':'middle',class:'axis-label'},'Physical assistance (P)'));s.appendChild(sx('text',{transform:'translate(28,295) rotate(-90)','text-anchor':'middle',class:'axis-label'},'Social assistance (S)'))}
+function proj(p,so,z){let x=p-5,y=so-5,az=camera.yaw,el=camera.pitch;let right=x*Math.cos(az)-y*Math.sin(az),depth=x*Math.sin(az)+y*Math.cos(az);let up=z*Math.cos(el)-depth*Math.sin(el);let scale=22*camera.zoom;return [425+right*scale,328-up*scale,depth*Math.cos(el)+z*Math.sin(el)]}
+function line3(a,b,attrs={}){let x=proj(...a),y=proj(...b);$('plot').appendChild(sx('line',{x1:x[0],y1:x[1],x2:y[0],y2:y[1],stroke:'var(--chart-grid)','stroke-width':1,...attrs}))}
+function label3(p,s,z,text,opts={}){let a=proj(p,s,z);$('plot').appendChild(sx('text',{x:a[0]+(opts.dx||0),y:a[1]+(opts.dy||0),class:opts.cls||'axis-label','text-anchor':opts.anchor||'middle','paint-order':'stroke',stroke:'var(--chart-paint)','stroke-width':3,'stroke-linejoin':'round'},text))}
+function draw3d(){let svg=$('plot');svg.setAttribute('viewBox','0 0 850 570');let all=$('layerDisplay').value==='all';let layerIndices=all?[2,3,4]:[+$('heightAxis').value];let color={2:'#70a5ff',3:'#ffbd64',4:'#48cfbd'};
+// In combined view, three planes are separated along Z; each point rises from its plane by its own contextual score.
+const base=(idx)=>all?(idx-2)*7-7:0;
+const bump=(score)=>all?score*.36:score*.82;
+const visible=DATA.filter(isVisible);
+layerIndices.forEach(idx=>{let z=base(idx);let corners=[[0,0,z],[10,0,z],[10,10,z],[0,10,z]];svg.appendChild(sx('polygon',{points:corners.map(x=>proj(...x).slice(0,2).join(',')).join(' '),fill:color[idx],'fill-opacity':all?'.045':'.065',stroke:color[idx],'stroke-opacity':'.4','stroke-width':1.4}));for(let k=2;k<=8;k+=2){line3([k,0,z],[k,10,z],{stroke:color[idx],'stroke-opacity':'.12'});line3([0,k,z],[10,k,z],{stroke:color[idx],'stroke-opacity':'.12'})}label3(5,10.9,z,all?`${NAMES[idx]} (${ABBR[idx]})`: `${NAMES[idx]} (${ABBR[idx]}) · Z value`,{dy:-5});});
+// Keep the common physical and social axes as a reference.
+let bottom=base(layerIndices[0]);line3([0,0,bottom],[10,0,bottom],{stroke:'var(--chart-outline)','stroke-width':2});line3([0,0,bottom],[0,10,bottom],{stroke:'var(--chart-outline)','stroke-width':2});label3(10.5,0,bottom,'Physical (P)',{dy:15});label3(0,10.6,bottom,'Social (S)',{dy:15});
+for(let k=0;k<=10;k+=2){label3(k,0,bottom,String(k),{cls:'tick',dy:15});label3(0,k,bottom,String(k),{cls:'tick',dy:15})}
+if(all){line3([0,0,-7],[0,0,10],{stroke:'var(--chart-outline)','stroke-width':1.6});label3(-.8,0,11.2,'Context layers (C / U / D)',{anchor:'end',cls:'axis-label'});}else{line3([0,0,0],[0,0,8.2],{stroke:'var(--chart-outline)','stroke-width':1.8});for(let i=0;i<=10;i+=2){label3(0,0,bump(i),String(i),{dx:-13,cls:'tick'})}}
+// Position tasks on each contextual plane at their P/S coordinate, with upward offsets reflecting that plane's score.
+let primitives=[];for(let idx of layerIndices){for(let d of visible){let selectedIdx=selected.indexOf(d.name),on=selectedIdx>=0,z0=base(idx),z1=z0+bump(d.values[idx]);let floor=proj(d.values[0],d.values[1],z0),pos=proj(d.values[0],d.values[1],z1);let colorDot=on?COLORS[selectedIdx]:color[idx];primitives.push({depth:pos[2],draw:()=>{let g=sx('g',{'class':'point',tabindex:0,role:'button','aria-label':`Select ${d.name} (${NAMES[idx]} ${d.values[idx]})`});let stem=sx('line',{x1:floor[0],y1:floor[1],x2:pos[0],y2:pos[1],stroke:colorDot,'stroke-width':on?2:1,'stroke-opacity':on?.65:.22});g.appendChild(stem);g.appendChild(sx('circle',{cx:pos[0],cy:pos[1],r:on?7.1:3.8,fill:colorDot,'fill-opacity':on?1:.47,stroke:on?'#fff':'none','stroke-width':2}));if(on){let txt=sx('text',{x:pos[0]+10,y:pos[1]-8,'font-size':10,fill:colorDot,'font-weight':700,'paint-order':'stroke',stroke:'var(--chart-paint)','stroke-width':3},`${d.values[idx]}`);g.appendChild(txt)}hoverPoint(g,d);g.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();return}} ,true);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(d.name)}});svg.appendChild(g)}})}}
+primitives.sort((a,b)=>b.depth-a.depth).forEach(p=>p.draw());svg.appendChild(sx('text',{x:830,y:30,'text-anchor':'end',class:'tick'},`${visible.length} / ${DATA.length} tasks · ${all?'3 context layers':'1 Z dimension'}`));
 }
-function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);render()}
-function editor(){
- $('task').innerHTML=tasks.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('task').value=selected;$('name').value=chosen().name;
- $('scores').innerHTML=[{key:'x',name:'X · Physical'},{key:'y',name:'Y · Social'},...defs].map(d=>`<div class="row"><label for="score-${d.key}">${d.name}</label><strong id="label-${d.key}">${chosen()[d.key]}/10</strong></div><input id="score-${d.key}" data-score="${d.key}" type="range" min="0" max="10" value="${chosen()[d.key]}">`).join('');
-}
-function filterUI(){
- $('layers').innerHTML=defs.map((d,i)=>{let l=layers[d.key];return `<div class="layer" style="--accent:${d.color};opacity:${l.show?1:.6}"><label><input type="checkbox" data-show="${d.key}" ${l.show?'checked':''}> Z${i+1} · ${d.name}</label><div class="row"><label><input type="checkbox" data-filter="${d.key}" ${l.filter?'checked':''} ${l.show?'':'disabled'}> Minimum threshold</label><strong id="minlabel-${d.key}">${l.min}/10</strong></div><input type="range" data-min="${d.key}" min="0" max="10" value="${l.min}" ${l.show&&l.filter?'':'disabled'} style="accent-color:${d.color}"></div>`}).join('');
- status();
-}
-function status(){let count=tasks.filter(qualify).length;$('count').textContent=count+' / '+tasks.length+' matching';$('status').textContent=`${count} of ${tasks.length} tasks match. Selected: ${chosen().name} (${qualify(chosen())?'included':'filtered out'}).`}
-function refresh(){editor();filterUI();render()}
-$('task').onchange=e=>{selected=Number(e.target.value);refresh()};
-$('name').oninput=e=>{chosen().name=e.target.value||'Untitled task';$('task').selectedOptions[0].textContent=chosen().name;status();render()};
-$('add').onclick=()=>{let id=Math.max(0,...tasks.map(t=>t.id))+1;tasks.push({id,name:'New task '+id,x:5,y:5,crit:5,urg:5,dur:5});selected=id;refresh();$('name').focus();$('name').select()};
-$('remove').onclick=()=>{if(tasks.length<=1)return alert('At least one task is required.');tasks=tasks.filter(t=>t.id!==selected);selected=tasks[0].id;refresh()};
-$('clear').onclick=()=>{defs.forEach(d=>layers[d.key].filter=false);filterUI();render()};
-$('all').onchange=e=>{showAll=e.target.checked;render()};
-$('view').onclick=()=>{az=.55;el=.43;zoom=1;render()};
-$('reset').onclick=()=>{tasks=structuredClone(defaults);selected=1;az=.55;el=.43;zoom=1;showAll=true;$('all').checked=true;layers={crit:{show:true,filter:false,min:6},urg:{show:true,filter:false,min:6},dur:{show:true,filter:false,min:6}};refresh()};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify({scoreMax:10,tasks,layers},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='task-taxonomy.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('import').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.tasks)||!data.tasks.length)throw Error('Missing tasks');const divisor=data.scoreMax===10?1:10;tasks=data.tasks.map((t,i)=>({id:i+1,name:String(t.name||'Task '+(i+1)),x:clamp(t.x/divisor),y:clamp(t.y/divisor),crit:clamp(t.crit/divisor),urg:clamp(t.urg/divisor),dur:clamp(t.dur/divisor)}));selected=1;if(data.layers)for(const d of defs){let l=data.layers[d.key];if(l)layers[d.key]={show:!!l.show,filter:!!l.filter,min:clamp(l.min/divisor)}}refresh()}catch(err){alert('Could not import JSON: '+err.message)}e.target.value=''};
-document.addEventListener('input',e=>{let k=e.target.dataset.score;if(k){chosen()[k]=+e.target.value;$('label-'+k).textContent=e.target.value+'/10';status();render()}let m=e.target.dataset.min;if(m){layers[m].min=+e.target.value;$('minlabel-'+m).textContent=e.target.value+'/10';status();render()}});
-document.addEventListener('change',e=>{let k=e.target.dataset.show;if(k){layers[k].show=e.target.checked;filterUI();render()}k=e.target.dataset.filter;if(k){layers[k].filter=e.target.checked;filterUI();render()}});
-function point(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,origin:point(e),moved:false};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-(drag.origin.x+canvas.getBoundingClientRect().left),e.clientY-(drag.origin.y+canvas.getBoundingClientRect().top))>5)drag.moved=true;az+=dx*.008;el=Math.max(-.1,Math.min(1.4,el+dy*.006));drag.x=e.clientX;drag.y=e.clientY;render()});
-canvas.addEventListener('pointerup',e=>{if(!drag)return;if(!drag.moved){let q=point(e),best=null,dist=19;for(let h of hit){let d=Math.hypot(q.x-h.p.x,q.y-h.p.y);if(d<dist){best=h;dist=d}}if(best){selected=best.id;refresh()}}drag=null});
-canvas.addEventListener('pointercancel',()=>drag=null);
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)));render()},{passive:false});
-canvas.tabIndex=0;canvas.onkeydown=e=>{if(e.key==='ArrowLeft')az-=.12;else if(e.key==='ArrowRight')az+=.12;else if(e.key==='ArrowUp')el=Math.min(1.4,el+.1);else if(e.key==='ArrowDown')el=Math.max(-.1,el-.1);else return;e.preventDefault();render()};
-refresh();resize();new ResizeObserver(resize).observe(canvas);
-})();
+function renderMap(){if(mapMode==='3d'){draw3d();return}render2d();let s=$('plot'),visible=DATA.filter(isVisible);let ordered=[...visible.filter(d=>!selected.includes(d.name)),...visible.filter(d=>selected.includes(d.name))];ordered.forEach(d=>{let [x,y]=mapPos(d),on=selected.includes(d.name),g=sx('g',{'class':'point',tabindex:0,role:'button','aria-label':`Select ${d.name}`});g.appendChild(sx('circle',{cx:x,cy:y,r:on?9:6,fill:markerColor(d.name),stroke:'var(--chart-paint)','stroke-width':on?2.5:1.2,'fill-opacity':on?1:.75}));hoverPoint(g,d);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(d.name)}});s.appendChild(g)});s.appendChild(sx('text',{x:790,y:45,'text-anchor':'end',class:'tick'},`${visible.length} of ${DATA.length} tasks shown`))}
+function renderList(){let q=$('search').value.toLowerCase();clear($('items'));DATA.filter(d=>d.name.toLowerCase().includes(q)).forEach(d=>{let l=document.createElement('label');l.className='item';let checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selected.includes(d.name);checkbox.disabled=!checkbox.checked&&selected.length>=6;checkbox.addEventListener('change',()=>toggle(d.name));l.append(checkbox,document.createTextNode(d.name));$('items').appendChild(l)});$('count').textContent=`${selected.length} selected`;clear($('tags'));selected.forEach((n,i)=>{let tag=document.createElement('span');tag.className='tag';let dot=document.createElement('i');dot.className='swatch';dot.style.background=COLORS[i];let button=document.createElement('button');button.textContent='×';button.setAttribute('aria-label','Remove '+n);button.onclick=()=>toggle(n);tag.append(dot,document.createTextNode(n),button);$('tags').appendChild(tag)})}
+function renderTable(){clear($('tableBody'));selected.forEach((n,i)=>{let d=find(n),row=document.createElement('tr'),first=document.createElement('td'),dot=document.createElement('i');dot.className='swatch';dot.style.background=COLORS[i];first.append(dot,document.createTextNode(n));row.appendChild(first);d.values.forEach(v=>{let cell=document.createElement('td');cell.textContent=v;row.appendChild(cell)});$('tableBody').appendChild(row)});if(!selected.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='Choose one or more tasks to compare.';tr.appendChild(td);$('tableBody').appendChild(tr)}}
+function renderLegend(){let el=$('legend');clear(el);selected.forEach((n,i)=>{let line=document.createElement('span'),sw=document.createElement('i');sw.className='swatch';sw.style.background=COLORS[i];line.append(sw,document.createTextNode(n));el.appendChild(line)})}
+function render(){let radar=view==='radar';$('tabMap').classList.toggle('active',!radar);$('tabRadar').classList.toggle('active',radar);$('tabMap').setAttribute('aria-selected',String(!radar));$('tabRadar').setAttribute('aria-selected',String(radar));$('mapMode').classList.toggle('hidden',radar);$('filtersBox').classList.toggle('hidden',radar);$('layerControl').classList.toggle('hidden',radar||mapMode==='2d');$('heightAxis').classList.toggle('hidden',$('layerDisplay').value==='all');$('heightLabel').classList.toggle('hidden',$('layerDisplay').value==='all');$('plot').classList.toggle('rotatable',!radar&&mapMode==='3d');$('mode2d').classList.toggle('on',mapMode==='2d');$('mode3d').classList.toggle('on',mapMode==='3d');$('vizTitle').textContent=radar?'Five-dimensional radar comparison':mapMode==='3d'?'Layered task space':'Physical–social task landscape';$('vizSubtitle').textContent=radar?'Compare the five scores of up to six activities.':mapMode==='3d'?'Rotate the P/S task space; view criticality, urgency and duration as three score-dependent 3D layers.':'All 48 tasks positioned by physical and social scores. Contextual dimensions are filters.';$('vizCaption').textContent=radar?'Click a radar vertex to remove its task from the comparison.':'Click a task point to add or remove it from the comparison. Hover for complete task scores.';clear($('plot'));if(radar)renderRadar();else renderMap();renderLegend();renderList();renderTable()}
+function buildFilters(){let el=$('filters');clear(el);[2,3,4].forEach((idx,i)=>{let div=document.createElement('div');div.className='filter';let lab=document.createElement('label'),value=document.createElement('span');value.textContent=`≥ ${filters[i]}`;lab.append(document.createTextNode(`${NAMES[idx]} (${ABBR[idx]})`),value);let input=document.createElement('input');input.type='range';input.min=0;input.max=10;input.step=1;input.value=filters[i];input.setAttribute('aria-label',`Minimum ${NAMES[idx]}`);input.addEventListener('input',()=>{filters[i]=Number(input.value);value.textContent=`≥ ${filters[i]}`;renderMapOnly()});div.append(lab,input);el.appendChild(div)})}
+function renderMapOnly(){clear($('plot'));renderMap()}
+$('themeToggle').onclick=()=>{let next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;const btn=$('themeToggle');btn.textContent=next==='dark'?'☀ Light mode':'☾ Dark mode';btn.setAttribute('aria-label','Switch to '+(next==='dark'?'light':'dark')+' mode');render()};$('tabMap').onclick=()=>{view='map';render()};$('tabRadar').onclick=()=>{view='radar';render()};$('mode2d').onclick=()=>{mapMode='2d';render()};$('mode3d').onclick=()=>{mapMode='3d';render()};$('heightAxis').onchange=render;$('layerDisplay').onchange=render;$('resetCamera').onclick=()=>{camera={yaw:-.72,pitch:.53,zoom:1};render()};$('search').oninput=renderList;$('clear').onclick=()=>{selected=[];render()};$('example').onclick=()=>{selected=['Shave','Entertain guests','Prepare meals'];render()};$('resetFilters').onclick=()=>{filters=[0,0,0];buildFilters();render()};const plot=$('plot');plot.addEventListener('pointerdown',e=>{if(view!=='map'||mapMode!=='3d'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};plot.setPointerCapture(e.pointerId)});
+plot.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>4)drag.moved=true;if(!drag.moved)return;camera.yaw+=dx*.009;camera.pitch=Math.min(1.4,Math.max(-1.3,camera.pitch+dy*.008));drag.x=e.clientX;drag.y=e.clientY;suppressClick=true;clear(plot);renderMap()});
+function finishDrag(e){if(drag&&e.pointerId===drag.id){let wasMoved=drag.moved;drag=null;if(wasMoved){suppressClick=true;setTimeout(()=>suppressClick=false,70)}}}
+plot.addEventListener('pointerup',finishDrag);plot.addEventListener('pointercancel',finishDrag);
+plot.addEventListener('wheel',e=>{if(view!=='map'||mapMode!=='3d')return;e.preventDefault();camera.zoom=Math.min(1.9,Math.max(.55,camera.zoom*(e.deltaY<0?1.08:.92)));clear(plot);renderMap()},{passive:false});
+buildFilters();render();
 </script></body></html>
